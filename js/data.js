@@ -1,0 +1,111 @@
+// Treści aplikacji: harmonogram badań, rozmiary dziecka, rysunki i opisy tygodni.
+
+// Harmonogram: a–b to tygodnie ciąży (od–do), k to rodzaj, t tytuł, d szczegóły.
+const S=[
+ {id:'v1',a:6,b:10,w:'do 10 tc',k:'wizyta',t:'Pierwsza wizyta w ciąży',d:['Wywiad, badanie ogólne i ginekologiczne, badanie piersi','Pomiar ciśnienia, masy ciała, BMI','Ocena ryzyka ciąży, plan opieki','Zalecenia: kwas foliowy, jod, witamina D','Skierowanie do stomatologa']},
+ {id:'b1',a:6,b:10,w:'do 10 tc',k:'badanie',t:'Badania krwi i moczu na start',d:['Grupa krwi i Rh, przeciwciała odpornościowe','Morfologia, badanie ogólne moczu','Glukoza na czczo, TSH','Kiła (VDRL), HIV, HCV','Toksoplazmoza IgG i IgM, różyczka IgG i IgM','Cytologia, jeśli nie była robiona w ostatnich 6 miesiącach']},
+ {id:'st',a:6,b:14,w:'I trymestr',k:'inne',t:'Wizyta u stomatologa',d:['Przegląd jamy ustnej; w ciąży przysługują dodatkowe świadczenia na NFZ']},
+ {id:'v2',a:11,b:14,w:'11–14 tc',k:'wizyta',t:'Wizyta 11–14 tc',d:['Badanie ogólne, ciśnienie, masa ciała','Morfologia, badanie ogólne moczu']},
+ {id:'u1',a:11,b:13,w:'11+0–13+6 tc',k:'usg',t:'USG I trymestru (prenatalne)',d:['Przezierność karkowa, kość nosowa, ocena anatomii','Zwykle łączone z testem PAPP-A i wolnym β-hCG (test złożony)','Termin jest ściśle ograniczony: umów się z wyprzedzeniem']},
+ {id:'v3',a:15,b:20,w:'15–20 tc',k:'wizyta',t:'Wizyta 15–20 tc',d:['Badanie ogólne, ciśnienie, masa ciała','Morfologia, badanie ogólne moczu']},
+ {id:'u2',a:18,b:22,w:'18+0–22+6 tc',k:'usg',t:'USG połówkowe',d:['Szczegółowa ocena anatomii dziecka, łożyska i płynu owodniowego','Ocena długości szyjki macicy']},
+ {id:'ed',a:21,b:40,w:'od 21 tc',k:'inne',t:'Edukacja przedporodowa (szkoła rodzenia)',d:['Bezpłatne spotkania z położną POZ od 21 tc','Warto wybrać położną środowiskową na wizyty po porodzie']},
+ {id:'v4',a:21,b:26,w:'21–26 tc',k:'wizyta',t:'Wizyta 21–26 tc',d:['Badanie ogólne, ciśnienie, masa ciała','Badanie ogólne moczu','U kobiet Rh(−): przeciwciała anty-D','Toksoplazmoza IgM, jeśli wcześniej IgG było ujemne']},
+ {id:'og',a:24,b:28,w:'24–28 tc',k:'badanie',t:'Test obciążenia glukozą 75 g (OGTT)',d:['Na czczo, pomiar glukozy na czczo, po 1 h i po 2 h','Wykrywa cukrzycę ciążową']},
+ {id:'rsv',a:24,b:36,w:'24–36 tc',k:'szczepienie',t:'Szczepienie przeciw RSV',d:['Chroni noworodka w pierwszych miesiącach życia','Zapytaj lekarza o termin i refundację']},
+ {id:'v5',a:27,b:32,w:'27–32 tc',k:'wizyta',t:'Wizyta 27–32 tc',d:['Badanie ogólne, ciśnienie, masa ciała','Morfologia, badanie ogólne moczu, przeciwciała odpornościowe','U kobiet Rh(−) bez przeciwciał: immunoglobulina anty-D w 28–30 tc','Rozmowa o planie porodu']},
+ {id:'tdap',a:27,b:36,w:'27–36 tc',k:'szczepienie',t:'Szczepienie przeciw krztuścowi (Tdap)',d:['Najlepiej możliwie wcześnie w tym przedziale','Zalecane w każdej ciąży']},
+ {id:'u3',a:28,b:32,w:'28–32 tc',k:'usg',t:'USG III trymestru',d:['Ocena wzrastania i ułożenia dziecka, łożyska i płynu owodniowego']},
+ {id:'v6',a:33,b:37,w:'33–37 tc',k:'wizyta',t:'Wizyta 33–37 tc',d:['Badanie ogólne, ciśnienie, masa ciała','Morfologia, badanie ogólne moczu','Antygen HBs, HIV','Kiła (VDRL) i HCV w grupach ryzyka']},
+ {id:'gbs',a:35,b:37,w:'35–37 tc',k:'badanie',t:'Posiew w kierunku GBS',d:['Wymaz z pochwy i odbytu w kierunku paciorkowców grupy B','Wynik zabierz do szpitala']},
+ {id:'v7',a:38,b:39,w:'38–39 tc',k:'wizyta',t:'Wizyta 38–39 tc',d:['Badanie ogólne i położnicze, ciśnienie','Morfologia, badanie ogólne moczu','Torba do szpitala gotowa?']},
+ {id:'v8',a:40,b:40,w:'po 40 tc',k:'wizyta',t:'Po terminie: KTG i USG',d:['KTG i ocena płynu owodniowego w USG co 2–3 dni','Kontrola ruchów dziecka']},
+ {id:'v9',a:41,b:41,w:'41 tc',k:'wizyta',t:'Skierowanie do szpitala',d:['Po ukończeniu 41 tc lekarz kieruje do szpitala']},
+ {id:'flu',a:6,b:41,w:'cała ciąża',k:'szczepienie',t:'Szczepienie przeciw grypie',d:['W sezonie grypowym, w każdym trymestrze','Warto też zapytać o aktualną szczepionkę przeciw COVID-19']}
+];
+
+// Tydzień: [porównanie, długość w cm, waga w g]
+const BABY={4:['ziarenko maku',0.1,0],5:['ziarenko sezamu',0.2,0],6:['ziarenko soczewicy',0.4,0],7:['borówka',1,0],8:['malina',1.6,1],9:['wiśnia',2.3,2],10:['truskawka',3.1,4],11:['figa',4.1,7],12:['limonka',5.4,14],13:['cytryna',7.4,23],14:['brzoskwinia',8.7,43],15:['jabłko',10.1,70],16:['awokado',11.6,100],17:['gruszka',13,140],18:['papryka',14.2,190],19:['mango',15.3,240],20:['banan',25.6,300],21:['marchewka',26.7,360],22:['papaja',27.8,430],23:['grejpfrut',28.9,500],24:['kolba kukurydzy',30,600],25:['kalafior',34.6,660],26:['sałata',35.6,760],27:['główka kapusty',36.6,875],28:['bakłażan',37.6,1000],29:['dynia piżmowa',38.6,1150],30:['duża kapusta',39.9,1320],31:['kokos',41.1,1500],32:['ananas',42.4,1700],33:['ananas',43.7,1900],34:['melon',45,2150],35:['melon miodowy',46.2,2380],36:['sałata rzymska',47.4,2600],37:['boćwina',48.6,2860],38:['por',49.8,3080],39:['mały arbuz',50.7,3290],40:['arbuz',51.2,3460]};
+
+// Rysunki owoców i warzyw (SVG 100×100)
+const L=(x,y,r,c)=>'<path d="M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z" fill="'+(c||'#4f9a32')+'" transform="translate('+x+' '+y+') rotate('+r+')"/>';
+const stripes=(cx,cy,rx,ry,c)=>[-.6,-.3,0,.3,.6].map(k=>'<path d="M'+(cx+k*rx)+' '+(cy-ry*.97*Math.sqrt(1-k*k))+'Q'+(cx+k*rx*1.25)+' '+cy+' '+(cx+k*rx)+' '+(cy+ry*.97*Math.sqrt(1-k*k))+'" stroke="'+c+'" stroke-width="5" fill="none"/>').join('');
+const cab=(r,c1,c2)=>'<circle cx="50" cy="54" r="'+r+'" fill="'+c1+'"/><path d="M50 '+(54-r)+'C38 40 40 66 50 '+(54+r)+'M50 '+(54-r)+'C62 40 60 66 50 '+(54+r)+'M'+(50-r)+' 54C38 46 62 46 '+(50+r)+' 54" stroke="'+c2+'" stroke-width="2.5" fill="none"/><circle cx="50" cy="54" r="'+(r*.45)+'" fill="'+c2+'" opacity=".35"/>';
+const FR={
+'ziarenko maku':'<circle cx="50" cy="50" r="5" fill="#2f2f3d"/><circle cx="48" cy="48" r="1.5" fill="#fff" opacity=".5"/>',
+'ziarenko sezamu':'<ellipse cx="50" cy="50" rx="6" ry="10" fill="#f1dfae" stroke="#c9ad6c" stroke-width="1.5"/>',
+'ziarenko soczewicy':'<ellipse cx="50" cy="50" rx="13" ry="10" fill="#e0913f"/><ellipse cx="46" cy="47" rx="5" ry="3" fill="#fff" opacity=".35"/>',
+'borówka':'<circle cx="50" cy="54" r="22" fill="#3d4f9e"/><path d="M44 34l6 6 6-6-2 8h-8z" fill="#26346e"/><circle cx="42" cy="50" r="5" fill="#fff" opacity=".25"/>',
+'malina':[[38,44],[50,42],[62,44],[33,56],[45,55],[57,55],[67,56],[40,67],[52,67],[63,66],[46,78],[57,78]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="8" fill="#d8264f"/><circle cx="'+(x-2)+'" cy="'+(y-2)+'" r="2.5" fill="#fff" opacity=".35"/>').join('')+L(50,34,-150)+L(50,34,-30),
+'wiśnia':'<path d="M36 62C40 40 50 26 62 16M64 62C62 44 62 30 62 16" stroke="#5b7a2a" stroke-width="3" fill="none"/>'+L(62,16,-20)+'<circle cx="34" cy="68" r="17" fill="#b5132f"/><circle cx="66" cy="68" r="17" fill="#9c0f28"/><circle cx="28" cy="62" r="4" fill="#fff" opacity=".35"/>',
+'truskawka':'<path d="M50 90C30 78 18 56 22 38C30 30 70 30 78 38C82 56 70 78 50 90Z" fill="#e2263a"/>'+[[36,46],[50,44],[64,46],[42,58],[58,58],[50,70],[36,64],[64,64],[50,80]].map(([x,y])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="1.6" ry="2.6" fill="#ffe27a"/>').join('')+'<path d="M50 38L30 30L42 26L50 16L58 26L70 30Z" fill="#3f8f2f"/>',
+'figa':'<path d="M50 18C56 26 74 48 74 64A24 24 0 0 1 26 64C26 48 44 26 50 18Z" fill="#6c2d61"/><path d="M50 18V10" stroke="#5b7a2a" stroke-width="4"/><ellipse cx="40" cy="56" rx="5" ry="10" fill="#fff" opacity=".18"/>',
+'limonka':'<ellipse cx="50" cy="54" rx="32" ry="27" fill="#6fb533"/><ellipse cx="83" cy="54" rx="3" ry="4" fill="#5a9a28"/><ellipse cx="38" cy="44" rx="10" ry="5" fill="#fff" opacity=".3"/>',
+'cytryna':'<ellipse cx="50" cy="54" rx="34" ry="26" fill="#f6d52f"/><ellipse cx="15" cy="54" rx="5" ry="5" fill="#f6d52f"/><ellipse cx="85" cy="54" rx="5" ry="5" fill="#f6d52f"/><ellipse cx="38" cy="44" rx="11" ry="5" fill="#fff" opacity=".4"/>',
+'brzoskwinia':'<circle cx="50" cy="56" r="32" fill="#f7a36a"/><path d="M50 26C40 44 42 70 50 88" stroke="#e0784a" stroke-width="3" fill="none"/><circle cx="66" cy="62" r="16" fill="#ef7f5a" opacity=".55"/><path d="M50 26V18" stroke="#6b4a2a" stroke-width="3"/>'+L(50,20,-20),
+'jabłko':'<path d="M50 30C36 20 16 28 18 52C20 76 38 90 50 84C62 90 80 76 82 52C84 28 64 20 50 30Z" fill="#d8342f"/><path d="M50 30C49 22 50 16 54 12" stroke="#6b4a2a" stroke-width="3.5" fill="none"/>'+L(53,20,-25)+'<ellipse cx="32" cy="48" rx="5" ry="10" fill="#fff" opacity=".3"/>',
+'awokado':'<path d="M50 12C64 12 68 34 76 52C84 74 68 90 50 90C32 90 16 74 24 52C32 34 36 12 50 12Z" fill="#3e6b25"/><path d="M50 19C60 19 63 37 70 53C76 71 64 83 50 83C36 83 24 71 30 53C37 37 40 19 50 19Z" fill="#d9e597"/><circle cx="50" cy="62" r="14" fill="#8a5a2e"/><circle cx="46" cy="57" r="4" fill="#fff" opacity=".3"/>',
+'gruszka':'<path d="M50 18C60 18 62 34 66 44C78 54 80 70 72 80C64 90 36 90 28 80C20 70 22 54 34 44C38 34 40 18 50 18Z" fill="#c8d14a"/><path d="M50 18C50 12 52 8 56 6" stroke="#6b4a2a" stroke-width="3" fill="none"/>'+L(52,12,-20)+'<ellipse cx="38" cy="62" rx="5" ry="11" fill="#fff" opacity=".3"/>',
+'papryka':'<path d="M28 34C16 40 18 70 30 82C38 90 44 84 50 88C56 84 62 90 70 82C82 70 84 40 72 34C64 30 58 34 50 32C42 34 36 30 28 34Z" fill="#e02b2b"/><path d="M50 34C48 30 44 28 38 28H62C56 28 52 30 50 34V18" stroke="#3f8f2f" stroke-width="5" fill="#3f8f2f" stroke-linejoin="round"/><path d="M38 44C36 56 36 70 40 80" stroke="#fff" stroke-width="3" opacity=".3" fill="none"/>',
+'mango':'<path d="M30 28C48 14 80 22 82 50C84 76 62 90 42 84C22 78 14 40 30 28Z" fill="#f4b23a"/><ellipse cx="64" cy="40" rx="16" ry="12" fill="#e8613a" opacity=".6"/><path d="M34 26L30 20" stroke="#6b4a2a" stroke-width="3"/>'+L(31,20,-160),
+'banan':'<path d="M18 30C22 64 52 86 86 72C88 70 88 66 84 66C56 70 34 56 28 28C26 22 18 22 18 30Z" fill="#f6d642"/><path d="M24 34C30 58 50 72 78 70" stroke="#d6a92a" stroke-width="2.5" fill="none"/><path d="M18 28L20 18L26 20Z" fill="#6b4a2a"/>',
+'marchewka':'<path d="M34 30L66 30L52 92Z" fill="#f0812a"/><path d="M40 42h10M44 56h8M47 70h6" stroke="#c95f14" stroke-width="2.5"/><path d="M50 30C42 18 36 12 30 10M50 30C50 18 50 12 50 6M50 30C58 18 64 12 70 10" stroke="#4f9a32" stroke-width="5" stroke-linecap="round" fill="none"/>',
+'papaja':'<ellipse cx="50" cy="52" rx="26" ry="38" fill="#6fa33a"/><ellipse cx="50" cy="52" rx="21" ry="33" fill="#f58e3c"/><ellipse cx="50" cy="56" rx="9" ry="20" fill="#e5703a"/>'+[48,54,60,66,52,58,64].map((y,i)=>'<circle cx="'+(i<4?47:53)+'" cy="'+y+'" r="2.6" fill="#2a1a12"/>').join(''),
+'grejpfrut':'<circle cx="50" cy="52" r="36" fill="#f39a3f"/><circle cx="50" cy="52" r="30" fill="#f6efe0"/><circle cx="50" cy="52" r="27" fill="#ee6d5e"/>'+[0,45,90,135].map(a=>'<path d="M50 52L'+(50+27*Math.cos(a*Math.PI/180))+' '+(52+27*Math.sin(a*Math.PI/180))+'M50 52L'+(50-27*Math.cos(a*Math.PI/180))+' '+(52-27*Math.sin(a*Math.PI/180))+'" stroke="#f6efe0" stroke-width="2.5"/>').join('')+'<circle cx="50" cy="52" r="4" fill="#f6efe0"/>',
+'kolba kukurydzy':'<ellipse cx="50" cy="46" rx="17" ry="36" fill="#f6c93a"/>'+[20,30,40,50,60,70].map(y=>[40,50,60].map(x=>'<circle cx="'+x+'" cy="'+y+'" r="3.6" fill="#e8ae22"/>').join('')).join('')+'<path d="M50 92C34 80 26 60 30 40C36 60 42 74 50 80C58 74 64 60 70 40C74 60 66 80 50 92Z" fill="#5f9e3a"/>',
+'kalafior':'<path d="M16 66C26 58 40 66 50 80C60 66 74 58 84 66C78 82 64 92 50 92C36 92 22 82 16 66Z" fill="#4f9a32"/>'+[[36,40,14],[56,36,15],[70,50,13],[44,56,15],[28,56,12],[60,60,13]].map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#f5efdc" stroke="#e2d6b4" stroke-width="2"/>').join(''),
+'sałata':'<circle cx="50" cy="54" r="36" fill="#6aa82e"/><path d="M16 50C24 34 34 44 40 30C48 40 56 28 62 36C70 30 80 40 84 50" stroke="#8cc63f" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="50" cy="58" r="18" fill="#b5dc6a"/><circle cx="50" cy="58" r="9" fill="#d6ec98"/>',
+'główka kapusty':cab(32,'#a9d46f','#7fb04a'),
+'duża kapusta':cab(38,'#78ae4a','#4f8a2e'),
+'bakłażan':'<path d="M44 24C66 22 82 42 80 66C78 86 58 92 44 84C28 74 22 46 30 34C34 28 38 25 44 24Z" fill="#5a2a6e"/><path d="M30 34C34 24 40 20 48 20C46 28 40 32 30 34Z" fill="#4f9a32"/><path d="M42 22L36 10" stroke="#4f9a32" stroke-width="5" stroke-linecap="round"/><ellipse cx="52" cy="46" rx="6" ry="14" fill="#fff" opacity=".2" transform="rotate(-30 52 46)"/>',
+'dynia piżmowa':'<path d="M42 14C52 14 56 24 56 40C70 50 78 64 72 78C66 92 34 92 28 78C22 64 30 50 36 40C34 24 34 14 42 14Z" fill="#eaa75a"/><circle cx="50" cy="72" r="10" fill="#d98b3a" opacity=".6"/><path d="M44 14L46 6" stroke="#6b4a2a" stroke-width="4"/>',
+'kokos':'<circle cx="50" cy="52" r="34" fill="#7a4a2a"/><path d="M24 40C34 30 44 34 52 26M30 62C44 54 58 58 74 46M38 78C50 70 62 74 72 66" stroke="#5a341c" stroke-width="2.5" fill="none"/><circle cx="44" cy="34" r="3.5" fill="#3a2010"/><circle cx="54" cy="34" r="3.5" fill="#3a2010"/><circle cx="49" cy="42" r="3.5" fill="#3a2010"/>',
+'ananas':'<ellipse cx="50" cy="62" rx="24" ry="30" fill="#e4b23a"/><path d="M30 46L70 82M28 64L58 90M38 36L74 68M70 46L30 82M72 64L42 90M62 36L26 68" stroke="#b9821e" stroke-width="2"/><path d="M50 34L36 6L48 20L50 2L54 20L66 6Z" fill="#4f9a32"/><path d="M50 34L30 16L44 26M50 34L70 16L56 26" stroke="#4f9a32" stroke-width="4" fill="none"/>',
+'melon':'<circle cx="50" cy="54" r="34" fill="#e7c37c"/><path d="M24 34C40 44 60 44 76 34M18 54C38 62 62 62 82 54M24 74C40 66 60 66 76 74M36 22C42 40 42 68 36 86M64 22C58 40 58 68 64 86" stroke="#c9a05a" stroke-width="2.5" fill="none"/>',
+'melon miodowy':'<ellipse cx="50" cy="54" rx="36" ry="31" fill="#dbe68d"/><ellipse cx="36" cy="42" rx="12" ry="6" fill="#fff" opacity=".4"/><path d="M86 54h4" stroke="#8aa04a" stroke-width="4"/>',
+'sałata rzymska':'<path d="M50 92C34 82 26 54 34 14C42 28 46 56 50 92Z" fill="#5f9e3a"/><path d="M50 92C66 82 74 54 66 14C58 28 54 56 50 92Z" fill="#6aa82e"/><path d="M50 92C42 70 42 34 50 8C58 34 58 70 50 92Z" fill="#8cc63f"/><path d="M50 90V20" stroke="#dbeeb0" stroke-width="3"/>',
+'boćwina':'<path d="M38 92L42 50M50 92V44M62 92L58 50" stroke="#c4234a" stroke-width="6" stroke-linecap="round"/><path d="M42 54C22 50 18 22 32 10C44 18 48 40 42 54Z" fill="#3f8f2f"/><path d="M58 54C78 50 82 22 68 10C56 18 52 40 58 54Z" fill="#3f8f2f"/><path d="M50 46C38 34 40 14 50 4C60 14 62 34 50 46Z" fill="#4f9a32"/>',
+'por':'<path d="M42 92V52H58V92Z" fill="#f2f0dc"/><path d="M42 52L30 8L48 44ZM58 52L72 6L52 44ZM48 52L50 2L52 52Z" fill="#4f9a32"/><path d="M42 60H58" stroke="#c7e09a" stroke-width="6"/><path d="M44 92l-3 5M50 92v6M56 92l3 5" stroke="#c9b98a" stroke-width="2"/>',
+'mały arbuz':'<ellipse cx="50" cy="54" rx="30" ry="27" fill="#3f8f3a"/>'+stripes(50,54,30,27,'#1f5e24'),
+'arbuz':'<ellipse cx="50" cy="54" rx="40" ry="32" fill="#3f8f3a"/>'+stripes(50,54,40,32,'#1f5e24')+'<ellipse cx="36" cy="40" rx="10" ry="4" fill="#fff" opacity=".2"/>'
+};
+
+// Tydzień: [co dzieje się z dzieckiem, co dzieje się z ciałem mamy]
+const DEV={
+4:['Zarodek zagnieżdża się w błonie śluzowej macicy. Powstają zawiązki łożyska i pęcherzyk żółtkowy.','Spóźnia się miesiączka, test ciążowy może już być dodatni. Możliwe lekkie plamienie przy zagnieżdżeniu.'],
+5:['Tworzy się cewa nerwowa, z której powstanie mózg i rdzeń kręgowy. Pojawia się zawiązek serca.','Rośnie poziom hCG: tkliwe piersi, zmęczenie, częstsze oddawanie moczu.'],
+6:['Serce zaczyna bić i w USG przezpochwowym widać już jego czynność. Pojawiają się zawiązki rąk i nóg.','Mogą zacząć się nudności i wymioty, nadwrażliwość na zapachy.'],
+7:['Bardzo szybko rośnie mózg. Formują się oczy, uszy i nos, a zawiązki kończyn wydłużają się.','Nudności bywają najsilniejsze, do tego senność i wahania nastroju. Czas na pierwszą wizytę.'],
+8:['Kształtują się wszystkie główne narządy, a palce zaczynają się rozdzielać. Pojawiają się pierwsze, jeszcze nieodczuwalne ruchy.','Macica ma wielkość pomarańczy. Mogą pojawić się wzdęcia i zaparcia.'],
+9:['Tworzą się powieki, łokcie i kolana. Pod koniec tygodnia kończy się okres zarodkowy.','Objętość krwi rośnie, co może dawać bóle i zawroty głowy.'],
+10:['Od teraz mówimy o płodzie. Narządy są już założone, teraz rosną i dojrzewają. Pojawiają się zawiązki zębów.','Ubrania mogą robić się ciasne w talii, a żyły na piersiach bardziej widoczne.'],
+11:['Płód przeciąga się, porusza i ma czkawkę. Zaczynają rosnąć paznokcie.','Nudności często słabną. To czas badań prenatalnych.'],
+12:['Pojawiają się odruchy: zginanie palców i ssanie. Nerki zaczynają wytwarzać mocz.','Macica wychodzi ponad spojenie łonowe, a ryzyko poronienia wyraźnie spada.'],
+13:['Jelita przemieszczają się do jamy brzusznej, rozwijają się struny głosowe. Koniec I trymestru.','Wraca energia, mdłości ustępują. Zaczyna się zwykle najspokojniejszy II trymestr.'],
+14:['Ciało pokrywa delikatny meszek (lanugo). Płód marszczy czoło i robi miny.','Wraca apetyt, brzuch zaczyna się zaokrąglać.'],
+15:['Kości twardnieją. Płód reaguje na światło przez zamknięte powieki.','Hormony mogą powodować zatkany nos i krwawienie z dziąseł.'],
+16:['Pracują mięśnie twarzy. Serce pompuje około 25 litrów krwi na dobę.','Niektóre kobiety, zwłaszcza w kolejnej ciąży, czują już pierwsze ruchy.'],
+17:['Zaczyna odkładać się tkanka tłuszczowa, a pępowina staje się grubsza i mocniejsza.','Waga rośnie szybciej. Mogą pojawić się kłucia po bokach brzucha od rozciągania więzadeł.'],
+18:['Dziecko zaczyna słyszeć: bicie Twojego serca, trawienie i Twój głos.','Możliwe niższe ciśnienie i zawroty przy szybkim wstawaniu.'],
+19:['Skórę pokrywa maź płodowa, która chroni ją przed wodami. Intensywnie rozwijają się zmysły.','Może pojawić się ciemna linia na brzuchu (linea nigra) i przebarwienia skóry.'],
+20:['Połowa ciąży! Dziecko połyka wody płodowe, a w jelitach powstaje smółka.','Dno macicy sięga pępka. Większość kobiet czuje już ruchy.'],
+21:['Ruchy są silniejsze i regularniejsze. Dojrzewa układ pokarmowy.','Mogą pojawić się rozstępy i obrzęki stóp pod wieczór.'],
+22:['Widać już brwi i rzęsy. Dziecko wyczuwa dotyk i bada otoczenie dłońmi.','Możliwe skurcze Braxtona-Hicksa: nieregularne, niebolesne twardnienie brzucha.'],
+23:['W płucach rozwijają się naczynia krwionośne. Dziecko ma okresy snu i aktywności.','Rosnąca macica uciska żołądek i jelita, stąd zgaga i zaparcia.'],
+24:['Płuca zaczynają wytwarzać surfaktant, potrzebny do oddychania po porodzie.','Czas na test obciążenia glukozą (24–28 tc).'],
+25:['Dłonie zaciskają się w piąstki. Rozwija się poczucie położenia ciała.','Mogą pojawić się bóle pleców i kłopoty ze snem.'],
+26:['Otwierają się oczy. Dziecko reaguje ruchem na głośne dźwięki.','Możliwe mrowienie i drętwienie dłoni (zespół cieśni nadgarstka).'],
+27:['Mózg intensywnie się rozwija, cykle snu stają się regularne. Koniec II trymestru.','Mogą pojawić się nocne skurcze łydek i większe zmęczenie.'],
+28:['Dziecko mruga i ma fazę snu REM. Przy porodzie przedwczesnym ma już duże szanse.','Początek III trymestru. Codzienne zwracanie uwagi na ruchy dziecka pomaga ocenić, czy wszystko w porządku.'],
+29:['Dziecko szybko przybiera na wadze, a kości gromadzą dużo wapnia.','Rośnie zapotrzebowanie na żelazo i wapń. Częściej chodzisz do toalety.'],
+30:['Znika meszek lanugo. Krwinki zaczyna produkować szpik kostny.','Macica uciska przeponę, więc łatwiej o zadyszkę.'],
+31:['Działają wszystkie zmysły. Dziecko odwraca głowę na boki.','Skurcze przepowiadające mogą być częstsze.'],
+32:['Paznokcie sięgają opuszków. Dziecko ćwiczy oddychanie i zwykle układa się główką w dół.','Mogą pojawić się żylaki i hemoroidy. Pomaga odpoczynek z uniesionymi nogami.'],
+33:['Kości czaszki pozostają miękkie, by ułatwić poród. Dojrzewa układ odpornościowy.','Trudniej o wygodną pozycję do snu. Najlepiej spać na boku.'],
+34:['Dojrzewają płuca i układ nerwowy.','Czas spakować torbę do szpitala. Możesz czuć ciężkość w miednicy.'],
+35:['Nerki i wątroba są w pełni rozwinięte. Jest coraz mniej miejsca, więc ruchy przypominają przeciąganie.','Czas na posiew w kierunku GBS (35–37 tc).'],
+36:['Dziecko obniża się w miednicy, zwłaszcza w pierwszej ciąży.','Łatwiej oddychać, ale częściej trzeba do toalety.'],
+37:['Ciąża jest donoszona. Dziecko jest gotowe do życia poza brzuchem.','Może odejść czop śluzowy. Skurcze mogą stawać się regularniejsze.'],
+38:['Gromadzi się tłuszcz, który po porodzie pomoże utrzymać temperaturę ciała.','Zwracaj uwagę na objawy porodu: regularne skurcze i odejście wód.'],
+39:['Wciąż dojrzewa mózg, a skóra staje się gładka.','Odpoczywaj. Przy krwawieniu, odejściu wód lub słabszych ruchach dziecka jedź do szpitala.'],
+40:['Termin porodu. Tylko niewielka część dzieci rodzi się dokładnie tego dnia.','Po terminie: KTG i USG co 2–3 dni, a po 41 tc skierowanie do szpitala.']};

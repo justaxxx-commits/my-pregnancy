@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moja ciąża</title>
+<meta name="description" content="Tydzień ciąży, termin porodu, harmonogram wizyt i badań.">
+<meta name="theme-color" content="#8c2346">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Moja ciąża">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>Moja ciąża</h1><button class="btn" id="editBtn">Ustawienia</button></div>
+
+  <form class="setup" id="setup">
+   <h2 style="font-size:38px;margin-top:14px">Witaj! Ustawmy Twoją ciążę.</h2>
+   <p>Podaj pierwszy dzień ostatniej miesiączki albo termin porodu z USG. Aplikacja wyliczy tydzień ciąży i daty wszystkich zalecanych wizyt i badań.</p>
+   <div class="row2">
+    <label class="f" style="color:#fff">Na podstawie<select id="mode"><option value="lmp">Ostatniej miesiączki (OM)</option><option value="due">Terminu porodu</option></select></label>
+    <label class="f" style="color:#fff"><span id="dlab">Pierwszy dzień OM</span><input type="date" id="dateIn" required></label>
+   </div>
+   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" type="submit">Zapisz</button><button class="btn hide" type="button" id="cancelSetup">Anuluj</button></div>
+  </form>
+
+  <div class="hero hide" id="hero">
+   <div class="ring">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff30" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 999"/></svg>
+    <div class="in"><div class="sm">tydzień ciąży</div><div class="big" id="wk"></div><div class="sm" id="wkd"></div></div>
+   </div>
+   <div>
+    <div class="facts">
+     <div><span>Termin porodu</span><strong id="due"></strong></div>
+     <div><span>Trymestr</span><strong id="tri"></strong></div>
+     <div><span>Do porodu</span><strong id="left"></strong></div>
+    </div>
+    <div class="baby"><div class="plate"><svg viewBox="0 0 100 100" id="fsvg" role="img" aria-labelledby="fname"></svg></div>
+     <div><div class="sm" id="fwk"></div><div class="fname" id="fname"></div><div id="fsize"></div>
+      <div class="fnav"><button class="btn" id="fprev" aria-label="Poprzedni tydzień">‹</button><button class="btn" id="fnext" aria-label="Następny tydzień">›</button><button class="btn hide" id="fnow">Ten tydzień</button></div></div>
+     <div class="finfo" id="finfo"></div></div>
+    <div class="next" id="next"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap hide" id="main">
+ <div class="cols">
+  <section>
+   <h2>Harmonogram wizyt i badań</h2>
+   <div class="bar">
+    <div class="seg" id="filt"><button data-f="all" aria-pressed="true">Wszystko</button><button data-f="todo" aria-pressed="false">Do zrobienia</button><button data-f="done" aria-pressed="false">Zrobione</button></div>
+    <button class="btn" id="copyBtn">Kopiuj podsumowanie</button>
+   </div>
+   <div id="list"></div>
+   <p class="note">Harmonogram na podstawie standardu organizacyjnego opieki okołoporodowej (Rozporządzenie Ministra Zdrowia z 16 sierpnia 2018 r.) i zaleceń szczepień dla kobiet w ciąży. Ma charakter informacyjny: Twój lekarz lub położna mogą zalecić inne terminy i dodatkowe badania. Rozmiary dziecka są orientacyjne.</p>
+  </section>
+  <aside>
+   <div class="box">
+    <h3>Moje wizyty</h3>
+    <div id="custom"></div>
+    <form id="addForm">
+     <label class="f">Co<input id="cTitle" placeholder="np. Kontrola u dr Nowak" required></label>
+     <div class="row2"><label class="f">Data<input type="date" id="cDate" required></label><label class="f">Godzina<input type="time" id="cTime"></label></div>
+     <label class="f">Notatka<input id="cNote" placeholder="np. zabrać wyniki morfologii"></label>
+     <button class="btn pri" style="margin-top:10px;width:100%">Dodaj wizytę</button>
+    </form>
+   </div>
+   <div class="box">
+    <h3>Kopia zapasowa</h3>
+    <p>Twoje dane są zapisane tylko na tym urządzeniu. Raz na jakiś czas zapisz kopię w Plikach lub iCloud, żeby ich nie stracić.</p>
+    <div class="btns"><button class="btn" id="expBtn">Zapisz kopię</button><button class="btn" id="impBtn">Wczytaj kopię</button></div>
+    <input type="file" id="impFile" accept="application/json,.json" class="hide">
+   </div>
+   <div class="box" id="installBox">
+    <h3>Na iPadzie jak aplikacja</h3>
+    <p>Otwórz tę stronę w Safari, stuknij <b>Udostępnij</b> i wybierz <b>Do ekranu początkowego</b>. Ikona pojawi się obok innych aplikacji i będzie działać także bez internetu.</p>
+   </div>
+  </aside>
+ </div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
